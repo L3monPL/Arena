@@ -1,0 +1,48 @@
+.da{
+  --text:"Avenir Next","Segoe UI",Roboto,"Helvetica Neue",system-ui,sans-serif;
+  --display:Bahnschrift,"DIN Alternate","Avenir Next",Roboto,"Segoe UI",system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Roboto Mono",monospace;
+  --light:#e8f5ff;--mute:#9db4d6;--on:#04101f;--deep:#050a1c;--well:#070d22;--edge:#2c6d96;
+  --cyan:#35e0ff;--cyan-l:#aef2ff;--violet:#b9a6ff;--magenta:#ff4fc8;--red:#ff4f7b;--rose:#ff7d9a;
+  --glass:linear-gradient(#142145f7,#0a1230f7);--line:inset 0 0 0 1.5px var(--edge),inset 0 2px 0 var(--cyan);
+  --btn:linear-gradient(#6aebff,#22bfe6);--hp-foe:linear-gradient(#ff7d9a,#e02d63);
+  --sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px);
+  font:500 15px/1.35 var(--text);color:var(--light);user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;overflow:hidden}
+.da *,.da *::before,.da *::after{box-sizing:border-box}
+.da [hidden]{display:none!important}
+.da :is(h1,h2,p,dl,dd){margin:0}
+.da kbd{font:700 11px/16px var(--text);min-width:18px;height:18px;padding:0 4px;text-align:center;border-radius:3px;color:var(--on);background:var(--cyan-l);box-shadow:inset 0 -2px 0 #35a7c4}
+body.da-playing,body.da-playing #game{cursor:var(--da-cursor,crosshair)}
+
+/* Karta: szkło ze ściętymi rogami; skosy rysuje tło, bo obwódka z box-shadow kończy się na cięciu */
+.da-card,.da-board{pointer-events:auto;box-shadow:var(--line);clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);
+  background:linear-gradient(135deg,var(--cyan) 11.6px,#0000 11.7px),linear-gradient(-45deg,var(--edge) 11.4px,#0000 11.5px),var(--glass)}
+.da-card h2,.da-board h2{font:800 28px/1.1 var(--display);text-align:center}
+.da-note{text-align:center;font-size:14px;color:var(--mute)}
+.da-stack,.da-settings{display:grid;gap:14px}
+
+.da-field{display:block}
+.da-label{display:block;font-weight:650;font-size:14px;margin-bottom:5px}
+.da-field>input{width:100%;height:44px;padding:0 12px;border:0;border-radius:3px;font:600 17px var(--text);color:#fff;background:var(--well);box-shadow:inset 0 0 0 1.5px var(--edge);user-select:text;-webkit-user-select:text}
+.da-field>input::placeholder{color:#7f95ba}
+.da :is(input,button,summary):focus-visible,.da-seg input:focus-visible+span{outline:3px solid var(--magenta);outline-offset:2px}
+.da-seg{display:flex;border-radius:3px;box-shadow:inset 0 0 0 1.5px var(--edge)}
+.da-seg label{flex:1;position:relative;cursor:pointer}
+.da-seg input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.da-seg span{display:grid;place-items:center;min-height:40px;padding:0 6px;font-weight:650;border-radius:3px;text-align:center}
+.da-seg input:checked+span{color:var(--on);background:var(--cyan)}
+.da-seg input:not(:checked)+span:hover{background:#35e0ff24}
+.da-range{display:flex;align-items:center;gap:12px}
+.da-range output{font:800 20px var(--display);min-width:36px;text-align:right;font-variant-numeric:tabular-nums}
+.da-range input{appearance:none;-webkit-appearance:none;flex:1;min-width:0;height:32px;margin:0;background:none;cursor:pointer}
+.da-range input::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:#24406b}
+.da-range input::-moz-range-track{height:8px;border-radius:4px;background:#24406b}
+.da-range input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:radial-gradient(circle at 38% 30%,var(--cyan-l),var(--cyan) 55%,var(--edge));box-shadow:0 2px 4px #0007}
+.da-range input::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:50%;background:var(--cyan);box-shadow:0 2px 4px #0007}
+
+.da-play{width:100%;min-height:56px;border:0;border-radius:3px;font:800 23px var(--display);cursor:pointer;color:var(--on);background:var(--btn);box-shadow:inset 0 0 0 1.5px #c9f8ff,0 3px 0 #0e6484}
+.da-play:hover{background:linear-gradient(#a3f3ff,#35d3f5)}
+.da-play:active{transform:translateY(3px);box-shadow:inset 0 0 0 1.5px #c9f8ff}
+.da-play:disabled{filter:saturate(.4);cursor:progress}
+.da-btn{width:100%;min-height:44px;border:0;border-radius:3px;font:700 17px var(--display);cursor:pointer;color:var(--light);background:none;box-shadow:inset 0 0 0 1.5px #4a7fae}
+.da-btn:hover{background:#35e0ff24}

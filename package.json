@@ -1,0 +1,41 @@
+{
+  "name": "dust-arena",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Kosmiczna strzelanka: ostatni żywy wygrywa",
+  "author": "Dust Arena",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "server": "tsx watch src/server/index.ts",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p desktop",
+    "test": "vitest run",
+    "build:node": "node desktop/build.mjs",
+    "start": "npm run build && npm run build:node && node dist-server/server.mjs",
+    "dev:all": "concurrently -k -n klient,serwer \"npm:dev\" \"npm:server\"",
+    "desktop": "npm run build && npm run build:node && electron .",
+    "desktop:build": "npm run build && npm run build:node && electron-builder --config desktop/electron-builder.yml --mac --win --publish never"
+  },
+  "dependencies": {
+    "three": "^0.188.0",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/three": "^0.188.0",
+    "@types/ws": "^8.18.2",
+    "concurrently": "^10.1.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  },
+  "main": "dist-server/desktop.mjs"
+}

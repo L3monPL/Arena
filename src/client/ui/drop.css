@@ -1,0 +1,42 @@
+/* Mapa: rozmiar ustawia minimap.ts, bo od niego zależy ostrość i podpisy */
+.da-map{position:absolute;right:calc(14px + var(--sr));bottom:calc(14px + var(--sb));padding:3px;border-radius:4px;background:linear-gradient(135deg,var(--cyan),#23406b 40%,#23406b 65%,var(--magenta));box-shadow:0 0 0 2px var(--deep),0 6px 16px #0007}
+.da-map canvas{display:block;width:100%;height:100%;border-radius:2px}
+.da-map kbd{position:absolute;left:7px;top:7px}
+.da-legend{display:none}
+.is-air .da-map.big .da-legend{position:absolute;left:3px;right:3px;bottom:3px;display:flex;justify-content:center;gap:16px;padding:5px 0;font-size:12.5px;font-weight:650;background:#070d22d9}
+.da-legend span{display:flex;align-items:center;gap:6px}
+.da-legend i{width:12px;height:12px;border-radius:50%;border:2px solid #f1faff}
+.da-legend .route{width:18px;height:0;border:0;border-top:3px dashed #ffb35c;border-radius:0}
+.da-legend .reach{border:2px dashed var(--cyan)}
+.da[data-device=touch] .da-map{pointer-events:auto}
+/* Na ziemi duża mapa stoi nad panelem, jeśli ten by pod nią wchodził */
+@media (max-width:1800px){.da-hud:not(.is-air,.is-out) .da-map.big{bottom:calc(112px + var(--sb))}}
+
+/* Desant: podpowiedź w promie i wskaźniki opadania */
+.da-drop{position:absolute;left:50%;bottom:calc(4vh + var(--sb));transform:translateX(-50%);width:460px;padding:18px 26px;border-radius:4px;text-align:center;background:var(--glass);box-shadow:var(--line),0 6px 18px #0007}
+.da-drop h2{display:flex;align-items:center;justify-content:center;gap:14px;font:800 34px/1.15 var(--display);white-space:nowrap}
+.da-drop h2 kbd{height:40px;padding:0 16px;border-radius:5px;font:800 23px/38px var(--display);background:var(--cyan);box-shadow:inset 0 -3px 0 #35a7c4}
+.da[data-device=pad] .da-drop h2 .da-padkey{margin:0;width:42px;height:42px;padding:0;border-radius:50%;box-shadow:none;font:800 23px/42px var(--display)}
+.da-drop p{margin-top:8px;font-size:16px;font-weight:600;color:#cfe4f7;text-wrap:balance}
+.da-drop.open h2{animation:da-ready .9s ease-in-out infinite alternate}
+@keyframes da-ready{from{opacity:.72}to{opacity:1}}
+.da-dbar{height:8px;margin-top:12px;border-radius:2px;overflow:hidden;background:var(--deep)}
+.da-dbar i{display:block;height:100%;transform-origin:0 50%;background:#ffb35c}
+.da-fall{display:grid;grid-template-columns:auto 1fr;gap:4px 24px;align-items:center;text-align:left}
+.da-alt{font:800 44px/1 var(--display);min-width:112px;white-space:nowrap}
+.da-alt small{font-size:22px;color:var(--mute)}
+.da-fuel{font-size:14px;font-weight:650}
+.da-fuel .da-dbar{height:16px;margin-top:5px}
+.da-fuel i{background:linear-gradient(90deg,var(--cyan),var(--cyan-l))}
+.da-fuel.low i{background:var(--hp-foe)}
+.da-fall p{grid-column:1/3;text-align:center}
+@media (max-width:1010px),(max-height:560px){
+  .da-map{right:auto;bottom:auto!important;left:calc(10px + var(--sl));top:calc(8px + var(--st))}
+  .da-map .da-legend{display:none!important}
+  :is(.is-dead,.is-board) .da-map{display:none}
+  .da-drop{bottom:calc(12px + var(--sb));width:350px;padding:10px 16px}
+  .da-drop h2{font-size:23px;gap:9px}.da-drop p{margin-top:4px;font-size:13px}.da-drop h2 kbd{height:30px;font-size:17px;line-height:29px;padding:0 11px}.da[data-device=pad] .da-drop h2 .da-padkey{width:30px;height:30px;font-size:17px;line-height:30px}
+  .da-dbar{margin-top:7px}.da-alt{font-size:32px;min-width:84px}.da-alt small{font-size:17px}.da-fuel{font-size:12.5px}.da-fuel .da-dbar{height:12px;margin-top:3px}
+  /* Panel mieści się między lewą gałką a przyciskiem skoku */
+  .da[data-device=touch] .da-drop{left:calc(156px + var(--sl));right:calc(262px + var(--sr));width:auto;max-width:350px;margin-left:auto;transform:none}
+}

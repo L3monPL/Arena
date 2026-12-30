@@ -1,0 +1,130 @@
+.da-hud,.da-plates,.da-numbers{position:absolute;inset:0;pointer-events:none}
+.da-hud *{pointer-events:none}
+.da-hud{font-variant-numeric:tabular-nums}
+.da:not([data-device=mouse]) .da-hud kbd{display:none}
+
+/* Nicki i paski nad postaciami */
+.da-plate{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}
+.da-plate span{position:absolute;bottom:11px;left:-80px;width:160px;padding:3px 0;text-align:center;font:700 13px/1 var(--text);color:#f1faff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  text-shadow:0 0 3px var(--deep),0 1px 2px var(--deep),0 0 6px var(--deep)}
+.da-pbar{position:absolute;left:-31px;bottom:0;width:62px;height:10px;background:var(--deep);border-radius:2px;box-shadow:0 0 0 1.5px var(--deep)}
+.da-pbar i{position:absolute;left:0;width:100%;transform-origin:0 50%;transition:transform .12s ease-out}
+.da-pbar .h{top:0;bottom:0;border-radius:1px;background:var(--hp-foe)}
+.da-pbar .a{top:0;height:3px;background:var(--violet)}
+.da-preload{position:absolute;left:-31px;top:4px;width:62px;height:4px;background:var(--deep);border-radius:2px;box-shadow:0 0 0 1.5px var(--deep);overflow:hidden;opacity:0;transition:opacity .15s}
+.da-preload i{position:absolute;inset:0;transform-origin:0 50%;background:linear-gradient(90deg,var(--cyan),var(--cyan-l))}
+.da-plate.reloading .da-preload{opacity:1}
+.da-plate.own .h{background:linear-gradient(#6af0ff,#1fa9cf)}
+.da-plate.own span{display:none}
+.da-plate.shield .da-pbar{box-shadow:0 0 0 1.5px var(--deep),0 0 0 3.5px var(--cyan)}
+.da-plate.watched .da-pbar{box-shadow:0 0 0 1.5px var(--deep),0 0 0 3.5px #f1faff}
+.da-plate.watched span{color:var(--cyan);font-size:15px;bottom:14px}
+.da-numbers b{position:absolute;left:0;top:0;width:0;display:flex;justify-content:center;font:800 21px/1 var(--display);color:#f1faff;text-shadow:0 0 3px var(--deep),0 2px 0 var(--deep),0 0 5px var(--deep);will-change:transform,opacity}
+.da-numbers .armor{color:var(--violet)}
+.da-numbers .big{font-size:31px;color:#ffd166}
+
+/* Tabliczka u góry, ostrzeżenie przed burzą i strzałka do koła */
+.da-top{position:absolute;top:var(--st);left:50%;transform:translateX(-50%);width:276px;padding:11px 14px 9px;text-align:center;background:var(--glass);box-shadow:inset 0 0 0 1.5px var(--edge),inset 0 -2px 0 var(--cyan),0 4px 12px #0006;border-radius:0 0 4px 4px}
+.da-counts{display:flex;justify-content:center;gap:22px;font-weight:600;white-space:nowrap}
+.da-counts b{font:800 22px/1 var(--display);color:var(--cyan)}
+.da-stormline{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:5px;font-weight:650;white-space:nowrap}
+.da-stormline svg{width:17px;height:17px}
+.da-top.moving .da-stormline{color:#cfa8ff}
+.da-warn{position:absolute;left:50%;top:calc(96px + var(--st));transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:7px 16px;border-radius:4px;white-space:nowrap;font-weight:700;font-size:16px;color:var(--on);background:var(--cyan);box-shadow:0 0 0 2px var(--deep),0 4px 12px #0007}
+.da-warn b{font:800 19px/1 var(--display)}.da-warn b:empty{display:none}
+.da-warn.danger{font-size:19px;color:#fff;background:#8b1fd1;box-shadow:0 0 0 2px var(--deep),0 0 0 3.5px #d9a8ff,0 4px 12px #0007}.da-warn.danger b{font-size:23px}
+.da-way{position:absolute;left:0;top:0;width:0;height:0}
+.da-way i{position:absolute;left:96px;top:-17px;width:34px;height:34px;background:var(--deep);clip-path:polygon(0 0,100% 50%,0 100%,24% 50%)}
+.da-way i::after{content:"";position:absolute;inset:4px 6px 4px 5px;background:var(--cyan);clip-path:polygon(0 0,100% 50%,0 100%,24% 50%)}
+.da-way.danger i::after{background:#d08bff}
+
+.da-ping{position:absolute;left:calc(14px + var(--sl));top:calc(10px + var(--st));padding:2px 8px;border-radius:3px;font-size:13px;font-weight:600;background:#0a1230d9}
+.da-ping.bad{color:var(--rose)}
+.da-feed{position:absolute;right:calc(14px + var(--sr));top:calc(14px + var(--st));display:grid;gap:5px;justify-items:end}
+.da-kill{display:flex;align-items:center;gap:9px;max-width:340px;padding:4px 11px;border-radius:3px;font-size:14px;font-weight:650;background:#0a1230d9}
+.da-kill svg{height:17px;width:46px;color:var(--cyan-l);flex:none}.da-kill svg.sq{width:17px}
+.da-kill span{flex:none;max-width:124px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.da-kill.killer{background:#0f6485f2}.da-kill.victim{background:#a3174af2}
+
+/* Panel na dole: zapasy, życie, broń. W powietrzu i po odpadnięciu niepotrzebny */
+.da-deck{position:absolute;left:50%;bottom:calc(14px + var(--sb));transform:translateX(-50%);display:grid;grid-template-columns:auto 270px auto auto;gap:16px;align-items:center;padding:12px 20px;transition:opacity .2s;background:var(--glass);box-shadow:var(--line),0 6px 18px #0007;border-radius:4px}
+.is-dead .da-deck{opacity:.5}
+:is(.is-out,.is-air) :is(.da-deck,.da-prompt,.da-heal){display:none}
+.da-deck::before,.da-deck::after{content:"";position:absolute;top:50%;width:3px;height:26px;margin-top:-13px;border-radius:2px;background:var(--cyan)}
+.da-deck::before{left:7px}.da-deck::after{right:7px}
+.da-belt{display:flex;gap:8px;padding-left:6px}
+.da-item{position:relative;width:50px;height:54px;display:grid;place-items:center;color:var(--cyan-l);overflow:hidden;border-radius:3px;background:var(--well);box-shadow:inset 0 0 0 1.5px #2c5a80}
+.da-item svg{width:30px;height:30px;margin-bottom:8px}
+.da-item b{position:absolute;right:5px;bottom:2px;font:800 16px/1 var(--display);z-index:1;color:#fff}
+.da-item kbd{position:absolute;left:3px;bottom:3px;height:14px;line-height:13px;min-width:15px;font-size:10px;z-index:1}
+.da-item.off svg{opacity:.35}
+.da-cd{position:absolute;inset:0;transform-origin:50% 100%;transform:scaleY(0);background:#35e0ff4d}
+.da-vitals{position:relative}
+.da-armor{height:8px;margin-bottom:4px;border-radius:2px;overflow:hidden;background:var(--deep)}
+.da-armor i{display:block;height:100%;transform-origin:0 50%;background:linear-gradient(#d3c6ff,#8f74f0)}
+.da-hp{position:relative;height:34px;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1.5px var(--deep);background:var(--deep)}
+.da-hp i{position:absolute;inset:0;transform-origin:0 50%}
+.da-hp .lag{background:#f1faff}
+.da-hp .heal{background:#ff4fc859}
+.da-hp .fill{z-index:1;transition:transform .12s ease-out;background:linear-gradient(#6af0ff,#1fa9cf 60%,#187f9f)}
+.da-hp::after{content:"";position:absolute;inset:0;z-index:2;background:repeating-linear-gradient(90deg,#0000 0 calc(25% - 1.5px),#050a1c80 calc(25% - 1.5px) 25%)}
+.da-hp b{position:absolute;inset:0;z-index:3;display:grid;place-items:center;font:800 21px/1 var(--display);color:#fff;text-shadow:0 0 4px var(--deep),0 1px 2px var(--deep),0 0 2px var(--deep)}
+.da-vitals.low .fill{background:linear-gradient(#ff7d9a,#d61f55)}
+.da-buffs{position:absolute;left:0;bottom:calc(100% + 20px);display:flex;gap:8px}
+.da-buff{display:flex;align-items:center;gap:5px;padding:3px 10px 3px 7px;border-radius:3px;font-size:13px;font-weight:650;white-space:nowrap;color:var(--on);background:var(--cyan);box-shadow:0 2px 6px #0006}
+.da-buff svg{width:16px;height:16px}
+.da-guns{display:flex;gap:6px}
+.da-slot{position:relative;width:112px;height:54px;padding:5px 8px;border-radius:3px;background:var(--well);box-shadow:inset 0 0 0 1.5px #2c5a80;color:#93b2d3}
+.da-slot.on{color:#eafcff;background:linear-gradient(#1d5a80,#123a5c);box-shadow:inset 0 0 0 2px var(--cyan),0 0 0 2px var(--deep)}
+.da-slot-pic{height:26px;padding-left:18px}
+.da-slot-pic svg{height:26px;width:72px}
+.da-slot kbd{position:absolute;left:5px;top:5px;height:15px;line-height:14px;min-width:15px;font-size:10px}
+.da-slot-name,.da-slot-ammo{position:absolute;bottom:4px;font-size:12px;font-weight:650;line-height:1.2}
+.da-slot-name{display:none}.da-slot.vacant .da-slot-name{display:block;left:8px}.da-slot-ammo{right:8px}
+.da-slot.vacant{opacity:.6}
+.da-slot.dry .da-slot-ammo{color:#ff9db4}
+.da-mag{position:relative;width:104px;padding-right:6px}
+.da-mag.melee{visibility:hidden}
+.da-mag-num{display:flex;align-items:baseline;justify-content:flex-end;gap:7px;font-family:var(--display)}
+.da-mag-num b{font-weight:800;font-size:33px;line-height:1;color:#fff}
+.da-mag-num span{font-weight:700;font-size:18px;color:var(--cyan)}
+.da-mag.dry b{color:var(--rose)}
+.da-pips{display:flex;justify-content:flex-end;gap:3px;height:16px;margin-top:4px}
+.da-pips i{width:6.5px;border-radius:1px;background:linear-gradient(#e2fbff,var(--cyan))}
+.da-pips .used{background:var(--deep)}.da-pips .none{display:none}
+.da-relbar{position:absolute;right:6px;left:0;bottom:0;height:16px;border-radius:2px;overflow:hidden;visibility:hidden;background:var(--deep)}
+.da-relbar i{display:block;height:100%;transform-origin:0 50%;background:var(--cyan)}
+.da-mag.reloading:not(.melee) .da-relbar{visibility:visible}.da-mag.reloading .da-pips{visibility:hidden}
+
+.da-prompt,.da-heal{position:absolute;left:50%;bottom:calc(150px + var(--sb));transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 16px;border-radius:4px;font-weight:700;font-size:17px;white-space:nowrap;background:#0f1c40f5;box-shadow:inset 0 0 0 1.5px var(--cyan),0 4px 12px #0007}
+.da-prompt kbd{font-size:15px;height:24px;line-height:24px;min-width:24px;background:var(--cyan);box-shadow:none}
+.da-heal div{width:150px;height:12px;border-radius:2px;overflow:hidden;background:var(--deep)}
+.da-heal i{display:block;height:100%;transform-origin:0 50%;background:var(--magenta)}
+
+/* Mniejsze okno: panel przy lewej krawędzi, żeby nie wchodził na mapę */
+@media (max-width:1640px){
+  .da-deck{grid-template-columns:auto 180px auto auto;gap:11px;padding:10px 18px;left:calc(12px + var(--sl));transform:none}
+  .da-slot{width:86px}.da-slot.vacant .da-slot-name{display:none}.da-slot-pic{padding-left:12px}.da-slot-pic svg{width:60px}.da-mag{width:88px}
+}
+@media (max-width:1180px){.da-deck{grid-template-columns:auto 150px auto}.da-mag{display:none}}
+@media (max-width:1010px),(max-height:560px){
+  .da-deck{grid-template-columns:200px;gap:6px;padding:8px 14px;left:50%;transform:translateX(-50%);bottom:calc(6px + var(--sb))}
+  .da-deck::before,.da-deck::after,.da-belt,.da-mag{display:none}
+  .da-guns{order:-1;gap:4px}
+  .da-slot{width:47px;height:36px;padding:3px}.da-slot kbd{display:none}.da-slot-pic{height:17px;padding:0}.da-slot-pic svg{width:41px;height:17px}.da-slot-ammo{bottom:2px;left:0;right:0;text-align:center;font-size:10px;letter-spacing:-.3px;white-space:nowrap}
+  .da-hp{height:22px}.da-hp b{font-size:16px}.da-armor{height:6px;margin-bottom:3px}
+  .da-buffs{bottom:calc(100% + 96px)}
+  /* Mysz w małym oknie: bez przycisków dotykowych potrzebne są liczniki */
+  .da:not([data-device=touch]) .da-deck{grid-template-columns:auto 200px}
+  .da:not([data-device=touch]) .da-belt{display:flex;grid-row:span 2;padding:0;order:-2}
+  .da-ping{left:calc(130px + var(--sl))}
+  .da-top{width:236px;padding:7px 10px 6px}
+  .da-counts{font-size:13px;gap:16px}.da-counts b{font-size:17px}
+  .da-stormline{font-size:13px;margin-top:2px}
+  .da-warn,.da-warn.danger{top:calc(62px + var(--st));font-size:14px;padding:4px 12px}.da-warn b,.da-warn.danger b{font-size:16px}
+  .da-way i{left:70px}
+  .da-feed{top:calc(56px + var(--st))}.da-kill{font-size:12.5px;padding:2px 8px;max-width:270px}.da-kill span{max-width:94px}.da-kill:nth-last-child(n+4){display:none}
+  .da-prompt,.da-heal{bottom:calc(104px + var(--sb));font-size:15px;padding:5px 12px}
+}
+/* Wąski telefon: panel między przyciskami zmiany broni i uniku */
+@media (max-width:720px){.da[data-device=touch] .da-deck{grid-template-columns:174px}.da[data-device=touch] .da-guns{gap:3px}.da[data-device=touch] .da-slot{width:41px}.da[data-device=touch] .da-slot-pic svg{width:35px}.da[data-device=touch] .da-slot-ammo{font-size:9px}}

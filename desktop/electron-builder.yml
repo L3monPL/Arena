@@ -1,0 +1,15 @@
+appId: pl.dustarena.game
+productName: Dust Arena
+directories: { output: release, buildResources: desktop/resources }
+files: ['dist/**', 'dist-server/desktop.mjs', 'package.json', '!node_modules/**']
+extraMetadata: { main: dist-server/desktop.mjs }
+publish: null
+artifactName: DustArena-${version}-${os}-${arch}.${ext}
+mac:
+  category: public.app-category.action-games
+  # Podpis ad hoc, bo bez żadnego Mac z procesorem Apple nie uruchomi aplikacji. Wydanie publiczne wymaga certyfikatu Apple i notaryzacji
+  identity: '-'
+  hardenedRuntime: false
+  target: [{ target: dmg, arch: [x64, arm64] }]
+win: { target: [{ target: nsis, arch: [x64] }] }
+linux: { category: Game, target: [AppImage] }

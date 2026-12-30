@@ -1,0 +1,29 @@
+/* Oczekiwanie na mecz: pojawia się od razu, znika płynnie, żeby nie było widać przeskoku na prom */
+.da-load{position:absolute;inset:0;z-index:3;overflow:hidden;background:linear-gradient(200deg,#1b1546,#0b0c2b 45%,#060818)}
+.da-load.gone{opacity:0;visibility:hidden;transition:opacity .5s ease-out,visibility 0s .5s}
+.da-load svg{position:absolute;inset:0;width:100%;height:100%}
+.da-l-ping{transform-origin:1075px 700px;animation:da-ping 1.6s ease-out infinite}
+@keyframes da-ping{from{opacity:.9}to{transform:scale(2.1);opacity:0}}
+.da-l-flame{animation:da-flame .12s linear infinite alternate}
+@keyframes da-flame{from{transform:scaleX(.9)}to{transform:scaleX(1.12)}}
+.da-l-info{position:absolute;left:calc(76px + var(--sl));top:calc(13vh + var(--st));width:min(40vw,600px)}
+.da-l-info h2{font:800 clamp(38px,4.6vw,84px)/1.05 var(--display);color:#fff;text-wrap:balance}
+.da-l-count{margin-top:12px!important;font-size:19px;font-weight:600;color:#cfe4f7}
+.da-load ul{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 0;padding:0;list-style:none}
+.da-load li{max-width:190px;padding:6px 12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:3px;font-size:15px;font-weight:650;background:#142145d9;box-shadow:inset 0 0 0 1.5px var(--edge)}
+.da-load li.bot{color:var(--mute);box-shadow:inset 0 0 0 1.5px #2c4a72}
+.da-load li.me{color:var(--on);background:var(--cyan);box-shadow:none}
+.da-l-tip{position:absolute;left:calc(76px + var(--sl));bottom:calc(52px + var(--sb));width:min(34vw,470px);font-size:18px;line-height:1.45;color:#cfe4f7;text-wrap:pretty}
+.da-l-quit{position:absolute;right:calc(40px + var(--sr));bottom:calc(40px + var(--sb));width:auto;padding:0 24px;background:#0a1230d9}
+.da-l-quit:hover{background:#1c4468}
+@media (max-width:1180px){.da-l-info,.da-l-tip{left:calc(40px + var(--sl))}}
+/* W prawie kwadratowym oknie planeta sięga pod wskazówkę */
+@media (max-aspect-ratio:4/3){.da-l-tip{width:min(52vw,470px);padding:12px 16px;border-radius:4px;background:#0a1230e0}}
+@media (max-height:560px){
+  .da-l-info{left:calc(22px + var(--sl));top:calc(20px + var(--st));width:46vw}.da-l-info h2{font-size:32px}
+  .da-l-count{margin-top:4px!important;font-size:14px}.da-load ul{gap:5px;margin-top:11px}
+  .da-load li{max-width:128px;padding:3px 8px;font-size:12px}
+  .da-l-tip{left:calc(22px + var(--sl));bottom:calc(16px + var(--sb));width:36vw;font-size:13.5px;line-height:1.35}
+  .da-l-quit{right:calc(20px + var(--sr));bottom:calc(16px + var(--sb));padding:0 18px;font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){.da-l-ping,.da-l-flame{animation:none}}
