@@ -4,7 +4,7 @@ import { barCell, cell, el, showCell, textCell } from './dom';
 import { load, save } from './settings';
 import { S } from './strings';
 
-const itemName = ([kind, n]: Item): string => `${S.style.tabs[kind]!}: ${[S.skins, S.style.trail, S.style.color, S.style.blade][kind]![n]!}`;
+const itemName = ([kind, n]: Item): string => `${S.style.tabs[kind]!}: ${[S.skins, S.style.trail, S.style.color, S.style.blade, S.style.wave][kind]![n]!}`;
 const isItem = (v: unknown): v is Item => Array.isArray(v) && v.length === 2 && v.every((n) => Number.isInteger(n) && n >= 0);
 
 export type Profile = ReturnType<typeof createProfile>;
@@ -49,7 +49,7 @@ export function rankBar(parent: HTMLElement, profile: Profile) {
     level(S.rank.level(l));
     count(max ? S.rank.points(profile.points) : S.rank.progress(profile.points - from, pointsFor(l + 1) - from));
     bar(max ? 1 : (profile.points - from) / (pointsFor(l + 1) - from));
-    next(max ? S.rank.max : S.rank.next(itemName(REWARDS[l - 1]!)));
+    next(max ? S.rank.max : S.rank.next(REWARDS[l - 1]!.map(itemName).join(', ')));
   };
 }
 
@@ -75,7 +75,7 @@ export function createRewards(profile: Profile) {
       const level = profile.level;
       award = {
         total: p.total, why: S.rank.why(p.outlived, p.kill, p.win, rate, rateName), level: level > levelBefore ? level : 0,
-        fresh: REWARDS.slice(levelBefore - 1, level - 1).map(itemName),
+        fresh: REWARDS.slice(levelBefore - 1, level - 1).flat().map(itemName),
       };
       return award;
     },

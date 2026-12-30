@@ -9,12 +9,13 @@ import { load, save } from './settings';
 import { S } from './strings';
 
 const colorText = (i: number): string => (i === 0 ? S.about.ownColor : i === BLADE_COLOR_COUNT - 1 ? S.about.rainbow : S.about.color);
-/** Zakładki w kolejności pól picked: postać, smuga, kolor, efekt. */
-const TABS: { names: string[]; about: (i: number) => string; act: Act; snap: 'face' | 'trail' | 'blade' }[] = [
+/** Zakładki w kolejności pól picked: postać, smuga, kolor, efekt, fala. */
+const TABS: { names: string[]; about: (i: number) => string; act: Act; snap: 'face' | 'trail' | 'blade' | 'wave' }[] = [
   { names: S.skins, about: (i) => S.about.skins[i]!, act: 'pose', snap: 'face' },
   { names: S.style.trail, about: (i) => S.about.trail[i]!, act: 'shoot', snap: 'trail' },
   { names: S.style.color, about: colorText, act: 'blade', snap: 'blade' },
   { names: S.style.blade, about: (i) => S.about.blade[i]!, act: 'swing', snap: 'blade' },
+  { names: S.style.wave, about: (i) => S.about.wave[i]!, act: 'wave', snap: 'wave' },
 ];
 /** Bok miniatury w pikselach; na ekranie jest mniejsza. */
 const THUMB = 192;
@@ -22,6 +23,8 @@ const THUMB = 192;
 function savedStyle(): Style {
   try {
     const v: unknown = JSON.parse(load('style') ?? 'null');
+    // Zapis sprzed fal ma trzy numery
+    if (Array.isArray(v) && v.length === 3) v.push(0);
     return isStyle(v) ? v : DEFAULT_STYLE;
   } catch { return DEFAULT_STYLE; }
 }
@@ -54,11 +57,11 @@ export function createPicker(root: HTMLElement, profile: Profile, back: () => vo
   close.addEventListener('click', back);
 
   const starters = S.skins.map((_, n) => n).filter((n) => isFree([0, n]));
-  const picked = [starters[Math.floor(Math.random() * starters.length)]!, 0, 0, 0];
+  const picked = [starters[Math.floor(Math.random() * starters.length)]!, 0, 0, 0, 0];
   for (const item of savedLook()) if (profile.has(item)) picked[item[0]] = item[1];
   /** Oglądany, jeszcze zablokowany wariant bieżącej zakładki; nie jest zakładany ani zapisywany. */
   let trying: number | null = null;
-  const styleOf = (p: number[]): Style => [p[1]!, p[2]!, p[3]!];
+  const styleOf = (p: number[]): Style => [p[1]!, p[2]!, p[3]!, p[4]!];
   let tab = 0;
   let stage: Showcase | null = null;
 

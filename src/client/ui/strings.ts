@@ -29,11 +29,12 @@ export const S = {
   /** Kolejność jak w shared/style.ts; barwy mieczy w entities/weapons/bladeColor.ts. */
   style: {
     preview: 'Podgląd postaci', back: 'Wróć',
-    tabs: ['Postać', 'Smuga', 'Kolor miecza', 'Efekt miecza'],
-    kinds: ['Postać', 'Smuga strzału', 'Kolor miecza świetlnego', 'Efekt miecza świetlnego'],
+    tabs: ['Postać', 'Smuga', 'Kolor miecza', 'Efekt miecza', 'Fala'],
+    kinds: ['Postać', 'Smuga strzału', 'Kolor miecza świetlnego', 'Efekt miecza świetlnego', 'Fala uderzeniowa'],
     trail: ['Bez smugi', 'Kometa', 'Piorun', 'Iskry', 'Tęcza', 'Spirala'],
     color: ['Kolor postaci', 'Niebieski', 'Turkusowy', 'Zielony', 'Żółty', 'Pomarańczowy', 'Czerwony', 'Różowy', 'Fioletowy', 'Biały', 'Tęczowy'],
     blade: ['Klasyczne ostrze', 'Niestabilne', 'Pulsujące', 'Ogniste', 'Ciemny rdzeń', 'Iskrzące'],
+    wave: ['Podmuch', 'Lodowe kolce', 'Tsunami', 'Gromy', 'Drop basu', 'Pęknięcie lawy', 'Czarna dziura'],
   },
   /** Opisy wariantów w tej samej kolejności co nazwy; kolory miecza mają jeden wspólny opis. */
   about: {
@@ -55,6 +56,11 @@ export const S = {
     blade: [
       'Czyste, równe światło.', 'Poszarpane ostrze, które trzaska i sypie iskrami.', 'Fale energii płyną od rękojeści do czubka.',
       'Płomienie liżą ostrze, a zamach zostawia ogień.', 'Czarny środek w jasnej obwódce.', 'Błyski skaczą po całej długości ostrza.',
+    ],
+    wave: [
+      'Sprężone powietrze i trochę kurzu.', 'Ziemia zamarza, a z lodu wyrastają kryształy.', 'Ściana wody zwala się na wszystkich przed Tobą.',
+      'Pioruny biją z nieba i pełzną po ziemi.', 'Podłoga zmienia się w korektor dźwięku na pełnej głośności.', 'Grunt pęka, a ze szczelin bucha ogień.',
+      'Zagina światło, wciąga iskry i znika.',
     ],
   },
   rank: {

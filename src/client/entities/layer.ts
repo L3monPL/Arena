@@ -79,7 +79,9 @@ export class Entities implements EntityLayer {
     fx.hit(x, z, 1, 0, true, 20); fx.hit(x, z, 1, 0, false, 20);
     fx.crateBreak(x, z); fx.spawn(x, z);
     leapFx(fx, x, 3, z); landFx(fx, x, z);
-    fx.slashes.add(p.id, x, z, 0, 1, SLASH); fx.bolts.add(x, z, 0, 5); fx.wave(x, z, 0);
+    fx.slashes.add(p.id, x, z, 0, 1, SLASH); fx.bolts.add(x, z, 0, 5);
+    // Cztery warianty obejmują wszystkie bryły fali
+    for (const kind of [0, 1, 2, 3]) fx.wave(x, z, 0, kind);
     p.shielded = true;
     this.update(view, 0.016);
     // Mecz pokazowy może nie mieć jeszcze burzy, a jej shadery też muszą być gotowe
@@ -233,7 +235,7 @@ export class Entities implements EntityLayer {
       case 'bubble': fx.ringAt(ev.x, ev.z, RING.self, 1.3); break;
       case 'wave': {
         const c = this.chars.get(ev.by), at = c?.absent === 0 ? c.p : ev;
-        fx.wave(at.x, at.z, ev.angle);
+        fx.wave(at.x, at.z, ev.angle, c?.p.style[3]);
         c?.anim.push();
         break;
       }

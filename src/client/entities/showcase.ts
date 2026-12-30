@@ -9,24 +9,28 @@ import { Particles } from './fx/particles';
 import { Slashes } from './fx/slash';
 import { SpriteBatch } from './fx/sprites';
 import { Tracers } from './fx/tracers';
+import { Waves } from './fx/wave';
+import { waveBurst } from './fx/waveFx';
 import { damp } from './math';
 
-/** Co pokazuje postać: w menu głównym stoi; z bliska stoi, strzela, trzyma miecz albo nim macha. */
-export type Act = 'menu' | 'pose' | 'shoot' | 'blade' | 'swing';
-/** Kadr: odległość kamery, punkt patrzenia i najmniejsza szerokość pola widzenia w metrach. */
-const SHOT: Record<Act, { dist: number; x: number; y: number; wide: number }> = {
-  menu: { dist: 7, x: 0, y: 1.2, wide: 2.3 }, pose: { dist: 5.9, x: -0.12, y: 1.1, wide: 1.9 }, shoot: { dist: 9, x: 0, y: 1.2, wide: 3.4 },
-  blade: { dist: 4.5, x: -0.42, y: 1.5, wide: 1.5 }, swing: { dist: 6, x: -0.1, y: 1.2, wide: 2.1 },
+/** Co pokazuje postać: w menu głównym stoi; z bliska stoi, strzela, trzyma miecz, macha nim albo puszcza falę. */
+export type Act = 'menu' | 'pose' | 'shoot' | 'blade' | 'swing' | 'wave';
+/** Kadr: odległość kamery, punkt patrzenia i najmniejsza szerokość pola widzenia w metrach, high = wysokość kamery na metr odległości. */
+const SHOT: Record<Act, { dist: number; x: number; y: number; wide: number; high: number }> = {
+  menu: { dist: 7, x: 0, y: 1.2, wide: 2.3, high: 0.17 }, pose: { dist: 5.9, x: -0.12, y: 1.1, wide: 1.9, high: 0.17 }, shoot: { dist: 9, x: 0, y: 1.2, wide: 3.4, high: 0.17 },
+  blade: { dist: 4.5, x: -0.42, y: 1.5, wide: 1.5, high: 0.17 }, swing: { dist: 6, x: -0.1, y: 1.2, wide: 2.1, high: 0.17 }, wave: { dist: 13, x: 0, y: 0.5, wide: 7, high: 0.5 },
 };
 /** tan(połowy kąta widzenia) razy dwa: szerokość kadru na metr odległości przy proporcjach 1:1. */
 const VIEW = 0.4252;
 export interface Showcase { show(skin: number, style: Style, act: Act): void; /** Obrót w radianach dodany przez gracza. */ turn(by: number): void; run(on: boolean): void;
   /** Rysuje miniaturę wariantu; wołaj w obsłudze zdarzenia, żeby podgląd zdążył wrócić przed odświeżeniem ekranu. */
-  snap(out: HTMLCanvasElement, skin: number, style: Style, what: 'face' | 'trail' | 'blade'): void }
+  snap(out: HTMLCanvasElement, skin: number, style: Style, what: 'face' | 'trail' | 'blade' | 'wave'): void }
 
 const FRONT = Math.PI / 2, SIDE = 0.22;
 /** Strzał w zwolnionym tempie, bo przez kadr przeleciałby w kilku klatkach. */
 const SLOW = 0.2;
+/** Fala wolniej niż w grze, żeby było widać szczegóły. */
+const WAVE_SLOW = 0.7;
 const base = new Vector3(), tip = new Vector3();
 
 const model = (skin: number, style: Style): PlayerView => ({
@@ -51,8 +55,8 @@ export function createShowcase(canvas: HTMLCanvasElement): Showcase {
     stage.add(ring);
   }
 
-  const air = new SpriteBatch(1200, createAtlas(), 0.05, 10), tracers = new Tracers(16), particles = new Particles(200), slashes = new Slashes();
-  scene.add(air.mesh, slashes.mesh);
+  const air = new SpriteBatch(1200, createAtlas(), 0.05, 10), tracers = new Tracers(16), particles = new Particles(200), slashes = new Slashes(), waves = new Waves();
+  scene.add(air.mesh, slashes.mesh, waves.group);
 
   let act: Act = 'menu', next = 0, side = 1, dust = 0, shots = 0, back = 0;
   const lens = { ...SHOT.menu };
@@ -61,12 +65,17 @@ export function createShowcase(canvas: HTMLCanvasElement): Showcase {
   function play(dt: number): void {
     // Obrót postaci o kąt t przesuwa kierunek w świecie o -t
     const a = view.aim - pivot.rotation.y;
-    if (who && (act === 'shoot' || act === 'swing') && (next -= dt) <= 0) {
+    if (who && (act === 'shoot' || act === 'swing' || act === 'wave') && (next -= dt) <= 0) {
       if (act === 'shoot') {
         next = 1.5;
         const m = WEAPONS.blaster.muzzle;
         who.anim.shoot('blaster');
         tracers.fire(++shots, 'blaster', stage.position.x + Math.cos(a) * m, 1.12, Math.sin(a) * m, a, view.style[0]);
+      } else if (act === 'wave') {
+        next = 2;
+        who.anim.push();
+        waves.add(stage.position.x, 0, a, view.style[3]);
+        waveBurst(particles, view.style[3], stage.position.x, 0, a, (n) => n);
       } else {
         next = 1.7;
         side = -side;
@@ -83,6 +92,7 @@ export function createShowcase(canvas: HTMLCanvasElement): Showcase {
     particles.update(dt, air);
     air.end();
     slashes.update(dt);
+    waves.update(dt * WAVE_SLOW);
   }
   function frame(now: number): void {
     raf = requestAnimationFrame(frame);
@@ -98,23 +108,24 @@ export function createShowcase(canvas: HTMLCanvasElement): Showcase {
     }
     time += dt;
     // Przy strzale kamera się cofa, a postać staje z boku, żeby w kadrze zmieściła się smuga
-    back = damp(back, act === 'shoot' ? 1 : 0, 7, dt);
+    const aside = act === 'shoot' || act === 'wave';
+    back = damp(back, aside ? 1 : 0, 7, dt);
     const shot = SHOT[act];
-    for (const k of ['dist', 'x', 'y', 'wide'] as const) lens[k] = damp(lens[k], shot[k], 7, dt);
+    for (const k of ['dist', 'x', 'y', 'wide', 'high'] as const) lens[k] = damp(lens[k], shot[k], 7, dt);
     // W wąskim polu kamera się cofa, żeby zmieściła się szerokość
     const dist = Math.max(lens.dist, lens.wide / (VIEW * cam.aspect));
-    cam.position.set(lens.x, lens.y - 0.15 + dist * 0.17, dist);
+    cam.position.set(lens.x, lens.y - 0.15 + dist * lens.high, dist);
     cam.lookAt(lens.x, lens.y, 0);
     stage.position.x = -back * dist * VIEW * cam.aspect * 0.275;
     pivot.rotation.y = yaw + Math.sin(time * 0.6) * 0.35 * (1 - back);
-    view.aim = act === 'shoot' ? SIDE : FRONT;
+    view.aim = aside ? SIDE : FRONT;
     who?.update(view, false, dt, time);
     play(dt);
     renderer.render(scene, cam);
   }
   return {
     show(skin, style, now) {
-      if (now !== act) { act = now; next = 0.7; tracers.clear(); slashes.clear(); particles.clear(); }
+      if (now !== act) { act = now; next = 0.7; tracers.clear(); slashes.clear(); particles.clear(); waves.clear(); }
       if (!who || skin !== view.skin || style[1] !== view.style[1] || style[2] !== view.style[2]) {
         who?.dispose();
         view = model(skin, style);
@@ -122,12 +133,15 @@ export function createShowcase(canvas: HTMLCanvasElement): Showcase {
         who = new Character(view);
         pivot.add(who.group);
       } else if (style[0] !== view.style[0]) { view.style = style; next = 0; tracers.clear(); }
+      else if (style[3] !== view.style[3]) { view.style = style; next = 0; waves.clear(); }
       // Przy wyborze postaci miecz zasłaniałby hełm
-      view.weapon = act === 'shoot' || act === 'pose' ? 'blaster' : 'saber';
+      view.weapon = act === 'shoot' || act === 'pose' || act === 'wave' ? 'blaster' : 'saber';
     },
     snap(out, skin, style, what) {
-      const t = 1.3, dir = what === 'trail', c = dir ? null : new Character({ ...model(skin, style), weapon: what === 'face' ? 'blaster' : 'saber' });
+      const t = 1.3, dir = what === 'trail', wave = what === 'wave', c = dir || wave ? null : new Character({ ...model(skin, style), weapon: what === 'face' ? 'blaster' : 'saber' });
       stage.visible = slashes.mesh.visible = false;
+      waves.clear();
+      if (wave) { waves.add(-2.7, 0, 0, style[3]); waves.update(style[3] ? 0.42 : 0.16); }
       air.begin();
       if (dir) {
         const one = new Tracers(1);
@@ -145,10 +159,10 @@ export function createShowcase(canvas: HTMLCanvasElement): Showcase {
         for (let i = 0; i < 14; i++) c.update(c.p, false, 0.1, t);
         if (what === 'face') c.group.rotation.y += 0.35;
       }
-      const [x, y, d] = what === 'face' ? [-0.02, 1.52, 3.3] : dir ? [0, 1.2, 4.2] : [-0.52, 1.6, 3.6];
+      const [x, y, d] = wave ? [0.1, 0.5, 13.5] : what === 'face' ? [-0.02, 1.52, 3.3] : dir ? [0, 1.2, 4.2] : [-0.52, 1.6, 3.6];
       cam.aspect = 1;
       cam.updateProjectionMatrix();
-      cam.position.set(x, y + d * 0.12, d);
+      cam.position.set(x, y + d * (wave ? 0.75 : 0.12), d);
       cam.lookAt(x, y, 0);
       renderer.setPixelRatio(1);
       renderer.setSize(out.width, out.height, false);
@@ -157,6 +171,7 @@ export function createShowcase(canvas: HTMLCanvasElement): Showcase {
       g?.clearRect(0, 0, out.width, out.height);
       g?.drawImage(canvas, 0, 0);
       c?.dispose();
+      waves.clear();
       stage.visible = true;
       // Następna klatka przywróci rozmiar podglądu
       w = h = 0;

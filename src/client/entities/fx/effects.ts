@@ -1,5 +1,4 @@
 import { Color, type Scene, type Texture } from 'three';
-import { WAVE } from '../../../shared/config';
 import type { WeaponId } from '../../../shared/types';
 import type { Quality } from '../../contracts';
 import { rand, TAU } from '../math';
@@ -13,6 +12,7 @@ import { SpriteBatch } from './sprites';
 import { Slashes } from './slash';
 import { LASER, Tracers } from './tracers';
 import { Waves } from './wave';
+import { WAVE_LIGHT, waveBurst } from './waveFx';
 
 const C = (h: number): Color => new Color(h);
 const SMOKE = C(0xd8cfc8), SMOKE2 = C(0x8d8088);
@@ -79,7 +79,7 @@ export class Effects {
     this.ground = new SpriteBatch(640, this.atlas, 0.03, 1);
     this.air = new SpriteBatch(2600, this.atlas, 0.05, 10);
     this.lights = new FlashLights(scene, q);
-    scene.add(this.ground.mesh, this.air.mesh, this.debris.mesh, this.slashes.mesh, ...this.waves.meshes);
+    scene.add(this.ground.mesh, this.air.mesh, this.debris.mesh, this.slashes.mesh, this.waves.group);
     this.setQuality(q);
   }
   setQuality(q: Quality): void {
@@ -142,13 +142,10 @@ export class Effects {
     for (let i = this.count(10); i > 0; i--) this.particles.emit(spark, x, y, z, -dx * rand(3, 12) + rand(-6, 6), rand(0, 6), -dz * rand(3, 12) + rand(-6, 6), 1.2);
     this.lights.flash(c, x, 1.6, z, 14, 0.15, 7);
   }
-  wave(x: number, z: number, angle: number): void {
-    this.waves.add(x, z, angle);
-    for (let i = this.count(22); i > 0; i--) {
-      const a = angle + rand(-WAVE.arc, WAVE.arc), v = rand(7, 15), c = Math.cos(a), s = Math.sin(a);
-      this.emit('dust', x + c * 0.8, 0.2, z + s * 0.8, c * v, rand(0, 1.2), s * v, 1.1);
-    }
-    this.lights.flash(CYAN, x + Math.cos(angle), 1.4, z + Math.sin(angle), 26, 0.25, 10);
+  wave(x: number, z: number, angle: number, kind = 0): void {
+    this.waves.add(x, z, angle, kind);
+    waveBurst(this.particles, kind, x, z, angle, (n) => this.count(n));
+    this.lights.flash(WAVE_LIGHT[kind]!, x + Math.cos(angle) * 1.6, 1.4, z + Math.sin(angle) * 1.6, kind ? 34 : 26, kind ? 0.6 : 0.25, 10);
   }
   crateBreak(x: number, z: number): void {
     for (let i = this.count(12); i > 0; i--) { const a = rand(0, TAU), v = rand(1.5, 4.5); this.debris.emit(i % 3 ? HULL : HULLDARK, x + Math.cos(a) * 0.3, rand(0.3, 1), z + Math.sin(a) * 0.3, Math.cos(a) * v, rand(2.5, 6), Math.sin(a) * v, 0.17, 0.05, rand(0.45, 0.9), 2.4); }

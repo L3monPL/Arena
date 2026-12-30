@@ -1,69 +1,100 @@
-import { BufferAttribute, BufferGeometry, Color, CustomBlending, Mesh, OneFactor, ShaderMaterial, ZeroFactor } from 'three';
-import { WAVE } from '../../../shared/config';
-import { NOISE } from '../weapons/blade';
+import {
+  BoxGeometry, BufferAttribute, BufferGeometry, CustomBlending, Group, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, OneFactor, OneMinusSrcAlphaFactor, ShaderMaterial,
+} from 'three';
+import { WAVE_FX } from '../../../shared/style';
+import * as GL from './waveShaders';
 
-const SEG = 32, MAX = 4, LIFE = 0.42;
+const MAX = 4;
+/** Czas życia w sekundach, kolejność jak WAVE_FX. */
+const LIFE = [0.42, 0.95, 0.75, 0.8, 1, 1.15, 1.05];
+type Part = 'floor' | 'box' | 'wall' | 'card';
+/** Bryła dokładana do wzoru na ziemi. */
+const EXTRA: (Part | null)[] = [null, 'box', 'wall', 'card', 'box', 'card', 'card'];
 
-const VERT = `uniform vec4 uAt; varying vec2 vQ;
-void main(){
-  vQ = position.xy;
-  float a = uAt.w + (vQ.x * 2.0 - 1.0) * ${WAVE.arc.toFixed(3)}, r = mix(0.5, ${WAVE.range.toFixed(2)}, vQ.y);
-  gl_Position = projectionMatrix * viewMatrix * vec4(uAt.x + cos(a) * r, 0.9 + 0.25 * sin(vQ.x * 3.1416), uAt.z + sin(a) * r, 1.0);
-}`;
-const FRAG = `uniform vec3 uColor; uniform float uT; varying vec2 vQ;
-${NOISE}
-void main(){
-  // Czoło biegnie na zewnątrz i zwalnia, za nim gasnące echo i smugi powietrza
-  float front = 1.0 - pow(1.0 - uT, 2.4), d = front - vQ.y, fade = (1.0 - uT) * smoothstep(0.0, 0.14, vQ.x) * smoothstep(1.0, 0.86, vQ.x);
-  float rim = smoothstep(-0.03, 0.0, d) * exp(-max(d, 0.0) * 22.0);
-  float echo = smoothstep(0.035, 0.0, abs(d - 0.16)) * 0.5 + smoothstep(0.03, 0.0, abs(d - 0.3)) * 0.28;
-  float air = step(0.0, d) * exp(-d * 4.0) * (0.12 + 0.5 * smoothstep(0.5, 0.9, noise(vec2(vQ.x * 34.0, vQ.y * 4.0 - uT * 6.0))));
-  vec3 c = (mix(uColor, vec3(1.0), 0.6) * rim * 1.7 + uColor * (echo + air)) * fade;
-  gl_FragColor = vec4(c, 1.0);
-  #ifndef TONE_MAPPING
-  gl_FragColor.rgb *= 2.0;
-  #endif
-  #include <tonemapping_fragment>
-  #include <colorspace_fragment>
-}`;
+/** Siatka u, v w zakresie 0–1; wachlarz i ściana powstają z niej w shaderze. */
+function sheet(cols: number, rows: number): BufferGeometry {
+  const g = new BufferGeometry(), pos: number[] = [], idx: number[] = [], n = rows + 1;
+  for (let i = 0; i <= cols; i++) for (let j = 0; j <= rows; j++) {
+    pos.push(i / cols, j / rows, 0);
+    if (i < cols && j < rows) { const k = i * n + j; idx.push(k, k + 1, k + n, k + 1, k + n + 1, k + n); }
+  }
+  g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
+  g.setIndex(idx);
+  return g;
+}
+const rnd = (i: number, k: number): number => { const s = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return s - Math.floor(s); };
+function instanced(base: BufferGeometry, count: number, seed: (i: number) => number[]): InstancedBufferGeometry {
+  const g = new InstancedBufferGeometry();
+  g.setIndex(base.index);
+  g.setAttribute('position', base.attributes['position']!);
+  g.instanceCount = count;
+  g.setAttribute('seed', new InstancedBufferAttribute(new Float32Array(Array.from({ length: count }, (_, i) => seed(i)).flat()), 4));
+  return g;
+}
+const COLS = 11, ROWS = 5;
+function boxes(): BufferGeometry {
+  const n = COLS * ROWS, g = instanced(new BoxGeometry(2, 1, 2).translate(0, 0.5, 0), n, (i) => [(i + 0.5) / n, rnd(i, 1), rnd(i, 2), rnd(i, 3)]);
+  g.setAttribute('cell', new InstancedBufferAttribute(new Float32Array(Array.from({ length: n }, (_, i) => [0.08 + (0.84 * (i % COLS)) / (COLS - 1), 0.2 + (0.75 * Math.floor(i / COLS)) / (ROWS - 1)]).flat()), 2));
+  return g;
+}
+function cards(): BufferGeometry {
+  const quad = new BufferGeometry();
+  quad.setAttribute('position', new BufferAttribute(new Float32Array([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0]), 3));
+  quad.setIndex([0, 1, 2, 0, 2, 3]);
+  // Ujemne pierwsze ziarno oznacza kartę, na której rysuje się czarna dziura
+  return instanced(quad, 11, (i) => [(i ? 1 : -1) * ((i + 0.5) / 11), rnd(i, 5), rnd(i, 6), rnd(i, 7)]);
+}
 
-/** Fale uderzeniowe: wachlarz w kształcie pola działania. */
+const SOURCE: Record<Part, { geo: () => BufferGeometry; vert: string; frag: string }> = {
+  floor: { geo: () => sheet(32, 1), vert: GL.FLOOR_VERT, frag: GL.FLOOR_FRAG },
+  box: { geo: boxes, vert: GL.BOX_VERT, frag: GL.BOX_FRAG },
+  wall: { geo: () => sheet(40, 10), vert: GL.WALL_VERT, frag: GL.WALL_FRAG },
+  card: { geo: cards, vert: GL.CARD_VERT, frag: GL.CARD_FRAG },
+};
+const PARTS = Object.keys(SOURCE) as Part[];
+
+/** Fale uderzeniowe: wzór w kształcie pola działania i bryła zależna od wybranego wyglądu. */
 export class Waves {
-  readonly meshes: Mesh<BufferGeometry, ShaderMaterial>[] = [];
-  private geo = new BufferGeometry();
-  private age = new Array<number>(MAX).fill(1);
+  readonly group = new Group();
+  private slots: { age: number; kind: number; uniforms: Record<'uAt' | 'uS' | 'uLife' | 'uFx', { value: number | number[] }>; parts: Record<Part, Mesh<BufferGeometry, ShaderMaterial>> }[] = [];
   private next = 0;
   constructor() {
-    const pos: number[] = [], idx: number[] = [];
-    for (let i = 0; i <= SEG; i++) {
-      pos.push(i / SEG, 0, 0, i / SEG, 1, 0);
-      if (i < SEG) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
-    }
-    this.geo.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
-    this.geo.setIndex(idx);
+    const geo = Object.fromEntries(PARTS.map((p) => [p, SOURCE[p].geo()])) as Record<Part, BufferGeometry>;
     for (let i = 0; i < MAX; i++) {
-      const m = new Mesh(this.geo, new ShaderMaterial({
-        vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, side: 2,
-        uniforms: { uAt: { value: [0, 0, 0, 0] }, uT: { value: 0 }, uColor: { value: new Color(0x55d8ff) } },
-        blending: CustomBlending, blendSrc: OneFactor, blendDst: OneFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneFactor,
-      }));
-      m.frustumCulled = false; m.renderOrder = 10; m.visible = false;
-      this.meshes.push(m);
+      const uniforms = { uAt: { value: [0, 0, 0, 0] }, uS: { value: 0 }, uLife: { value: 1 }, uFx: { value: 0 } };
+      const parts = Object.fromEntries(PARTS.map((p, k) => {
+        const m = new Mesh(geo[p], new ShaderMaterial({
+          vertexShader: SOURCE[p].vert, fragmentShader: SOURCE[p].frag, uniforms, transparent: true, depthWrite: p === 'box', side: 2,
+          blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor,
+        }));
+        m.frustumCulled = false; m.renderOrder = 10 + k * 0.1; m.visible = false;
+        this.group.add(m);
+        return [p, m];
+      })) as Record<Part, Mesh<BufferGeometry, ShaderMaterial>>;
+      this.slots.push({ age: 9, kind: 0, uniforms, parts });
     }
   }
-  add(x: number, z: number, angle: number): void {
-    const i = this.next;
-    this.next = (i + 1) % MAX;
-    this.age[i] = 0;
-    this.meshes[i].material.uniforms.uAt.value = [x, 0, z, angle];
+  add(x: number, z: number, angle: number, kind: number = WAVE_FX.classic): void {
+    const s = this.slots[this.next]!;
+    this.next = (this.next + 1) % MAX;
+    s.age = 0;
+    s.kind = kind;
+    s.uniforms.uAt.value = [x, 0, z, angle];
+    s.uniforms.uFx.value = kind;
+    s.uniforms.uLife.value = LIFE[kind]!;
   }
   update(dt: number): void {
-    this.meshes.forEach((m, i) => {
-      this.age[i] = Math.min(1, this.age[i] + dt / LIFE);
-      m.visible = this.age[i] < 1;
-      m.material.uniforms.uT.value = this.age[i];
-    });
+    for (const s of this.slots) {
+      s.age += dt;
+      s.uniforms.uS.value = s.age;
+      const on = s.age < LIFE[s.kind]!;
+      for (const p of PARTS) s.parts[p].visible = on && (p === 'floor' || p === EXTRA[s.kind]);
+    }
   }
-  clear(): void { this.age.fill(1); this.update(0); }
-  dispose(): void { this.geo.dispose(); for (const m of this.meshes) { m.removeFromParent(); m.material.dispose(); } }
+  clear(): void { for (const s of this.slots) s.age = 9; this.update(0); }
+  dispose(): void {
+    this.group.removeFromParent();
+    for (const p of PARTS) this.slots[0]!.parts[p].geometry.dispose();
+    for (const s of this.slots) for (const p of PARTS) s.parts[p].material.dispose();
+  }
 }

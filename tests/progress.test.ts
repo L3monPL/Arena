@@ -27,7 +27,7 @@ describe('punkty i poziomy profilu', () => {
     expect(sizes[2]).toBe(BLADE_COLOR_COUNT);
     const all = sizes.flatMap((n, kind) => Array.from({ length: n }, (_, i) => levelOf([kind, i])));
     // levelOf nieznanego przedmiotu to 1, więc liczba darmowych musi się zgadzać
-    expect(all.filter((l) => l === 1)).toHaveLength(7);
-    expect(all.filter((l) => l > 1).sort((a, b) => a - b)).toEqual(REWARDS.map((_, i) => i + 2));
+    expect(all.filter((l) => l === 1)).toHaveLength(8);
+    expect(all.filter((l) => l > 1).sort((a, b) => a - b)).toEqual(REWARDS.flatMap((r, i) => r.map(() => i + 2)));
   });
 });

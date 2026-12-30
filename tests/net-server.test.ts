@@ -41,8 +41,8 @@ describe('walidacja wiadomości', () => {
     expect(skin(7)).toEqual({ t: 'join', v: 1, name: 'A', skin: 7 });
     for (const bad of [8, -1, 1.5, '3', null]) expect(skin(bad)).toEqual({ t: 'join', v: 1, name: 'A' });
     const style = (v: unknown) => parseClientMsg(JSON.stringify({ t: 'join', v: 1, name: 'A', style: v }));
-    expect(style([5, 10, 5])).toEqual({ t: 'join', v: 1, name: 'A', style: [5, 10, 5] });
-    for (const bad of [[6, 0, 0], [0, 11, 0], [0, 0, 6], [0, 0, -1], [0, 0.5, 0], [0, 0], [0, 0, 0, 0], ['1', 0, 0], 'x', null, { length: 3 }]) expect(style(bad)).toEqual({ t: 'join', v: 1, name: 'A' });
+    expect(style([5, 10, 5, 6])).toEqual({ t: 'join', v: 1, name: 'A', style: [5, 10, 5, 6] });
+    for (const bad of [[6, 0, 0, 0], [0, 11, 0, 0], [0, 0, 6, 0], [0, 0, 0, 7], [0, 0, -1, 0], [0, 0.5, 0, 0], [0, 0, 0], [0, 0, 0, 0, 0], ['1', 0, 0, 0], 'x', null, { length: 3 }]) expect(style(bad)).toEqual({ t: 'join', v: 1, name: 'A' });
   });
   it('przycina zakresy, usuwa obce pola i czyści nick', () => {
     const m = parseClientMsg(JSON.stringify({ t: 'input', cmds: [{ ...cmd({ mx: 99, aimDist: 1e9 }), hp: 999 }] }));

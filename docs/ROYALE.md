@@ -65,7 +65,7 @@ Suma jest mnożona: łatwy ×0,6, normalny ×1, trudny ×1,25, ekspert ×1,5, on
 - W pełnym meczu (12 graczy) wygrana bez zabójstw daje 165. Tyle samo daje 5 zabójstw i 8. miejsce.
 - Mniej rywali to mniej punktów za miejsce i wygraną, więc krótkie mecze nie są skrótem.
 - Rozliczenie jest po odpadnięciu albo na końcu meczu. Kto wyjdzie żywy lub dołączy w trakcie, nie dostaje nic.
-- Awans z poziomu L na L+1 kosztuje 100 + 25 × (L − 1). Jest 25 poziomów (razem 9300 punktów), każdy odblokowuje jeden przedmiot z listy `REWARDS`.
+- Awans z poziomu L na L+1 kosztuje 100 + 25 × (L − 1). Jest 25 poziomów (razem 9300 punktów), każdy odblokowuje przedmiot z listy `MAIN`, a poziomy 2, 6, 10, 14, 18 i 24 dodatkowo falę uderzeniową.
 - Wygląd wybrany, zanim powstał profil, zostaje odblokowany.
 - Profil jest zapisany tylko w przeglądarce lub aplikacji gracza. Serwer nie sprawdza odblokowań.
 
@@ -82,8 +82,9 @@ Suma jest mnożona: łatwy ×0,6, normalny ×1, trudny ×1,25, ekspert ×1,5, on
   Podłoże ma być ciemniejsze i spokojniejsze od postaci, a pociski i miecze to najjaśniejsze elementy sceny.
 - **Postacie:** astronauci i kosmiczni łowcy w 8 zestawach kolorów, rozróżnialni z góry. Gracz wybiera swoją w menu (`ui/picker.ts`), serwer
   dostaje ją w `join.skin`. Różnią się tylko wyglądem. Boty nie biorą postaci ludzi, a dwóch ludzi może wybrać tę samą.
-- **Efekty do wyboru:** smuga strzału, kolor i efekt miecza, w menu w zakładce „Personalizacja” (`ui/picker.ts`). Idą w `join.style` jako trzy numery (`shared/style.ts`)
+- **Efekty do wyboru:** smuga strzału, kolor i efekt miecza oraz fala uderzeniowa, w menu w zakładce „Personalizacja” (`ui/picker.ts`). Idą w `join.style` jako cztery numery (`shared/style.ts`)
   i widzą je wszyscy gracze. To tylko wygląd: wiązka zostaje w kolorze broni, żeby dało się ją rozpoznać, a pole cięcia jest to samo.
+  Fale (`fx/waveShaders.ts`) różnią się tylko obrazem: zasięg, kąt i czas dojścia czoła są takie same.
   Boty mają wygląd podstawowy.
 - Własny projekt, bez cudzych znaków, nazw i postaci ze znanych filmów i gier.
 - **Burza** to burza jonowa (fiolet, wyładowania).

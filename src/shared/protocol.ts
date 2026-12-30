@@ -1,7 +1,7 @@
 import type { Look } from './style';
 import type { GameEvent, InputCmd, Snapshot } from './types';
 
-export const PROTOCOL_VERSION = 8;
+export const PROTOCOL_VERSION = 9;
 export type ClientMsg =
   | ({ t: 'join'; v: number; name: string } & Look)
   | { t: 'input'; cmds: InputCmd[] }

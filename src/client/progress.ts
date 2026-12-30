@@ -15,20 +15,23 @@ export function matchPoints({ place, players, kills, won, rate }: Result) {
   return { outlived, win, kill, total: Math.round((outlived + win + kill) * rate) };
 }
 
-/** Rodzaj przedmiotu: 0 postać, 1 smuga, 2 kolor miecza, 3 efekt miecza (kolejność zakładek personalizacji). */
+/** Rodzaj przedmiotu: 0 postać, 1 smuga, 2 kolor miecza, 3 efekt miecza, 4 fala uderzeniowa (kolejność zakładek personalizacji). */
 export type Item = readonly [kind: number, n: number];
-const FREE: readonly Item[] = [[0, 0], [0, 1], [1, 0], [2, 0], [2, 1], [2, 3], [3, 0]];
+const FREE: readonly Item[] = [[0, 0], [0, 1], [1, 0], [2, 0], [2, 1], [2, 3], [3, 0], [4, 0]];
 /** Nagrody za kolejne poziomy, od drugiego. */
-export const REWARDS: readonly Item[] = [
+const MAIN: readonly Item[] = [
   [1, 1], [2, 2], [0, 4], [3, 2], [2, 4], [1, 3], [0, 5], [2, 5], [3, 1], [2, 6], [0, 2], [1, 2],
   [2, 7], [3, 5], [0, 6], [2, 8], [1, 5], [0, 3], [3, 3], [2, 9], [0, 7], [1, 4], [3, 4], [2, 10],
 ];
+/** Druga nagroda na wybranych poziomach. Osobno, bo wstawienie do listy przesunęłoby już zdobyte rzeczy. */
+const WAVES: Record<number, number> = { 2: 1, 6: 2, 10: 3, 14: 4, 18: 5, 24: 6 };
+export const REWARDS: readonly (readonly Item[])[] = MAIN.map((item, i) => (i + 2 in WAVES ? [item, [4, WAVES[i + 2]!]] : [item]));
 export const MAX_LEVEL = REWARDS.length + 1;
 
 const same = (a: Item, b: Item): boolean => a[0] === b[0] && a[1] === b[1];
 export const isFree = (item: Item): boolean => FREE.some((f) => same(f, item));
 /** Poziom, od którego przedmiot jest dostępny. */
-export const levelOf = (item: Item): number => (isFree(item) ? 1 : REWARDS.findIndex((r) => same(r, item)) + 2);
+export const levelOf = (item: Item): number => (isFree(item) ? 1 : REWARDS.findIndex((r) => r.some((i) => same(i, item))) + 2);
 
 /** Suma punktów potrzebna na dany poziom: pierwszy krok kosztuje 100, każdy następny o 25 więcej. */
 export const pointsFor = (level: number): number => (level - 1) * 100 + (25 * (level - 1) * (level - 2)) / 2;

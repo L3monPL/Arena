@@ -91,11 +91,11 @@ it('sesja offline próbkuje wejście raz na tick niezależnie od liczby klatek',
 
 it('gra z botami przekazuje symulacji poziom i wygląd', () => {
   let level: unknown, look: unknown;
-  const s = createOfflineSession('Ja', 3, { skin: 6, style: [1, 2, 3] }, 'hard', (o) => {
+  const s = createOfflineSession('Ja', 3, { skin: 6, style: [1, 2, 3, 4] }, 'hard', (o) => {
     level = o.level;
     const sim = createSimulation(o);
     return { ...sim, addPlayer(id, name, v) { look = v; sim.addPlayer(id, name, v); } };
   });
   s.close();
-  expect([level, look]).toEqual(['hard', { skin: 6, style: [1, 2, 3] }]);
+  expect([level, look]).toEqual(['hard', { skin: 6, style: [1, 2, 3, 4] }]);
 });

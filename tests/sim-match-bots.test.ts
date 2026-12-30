@@ -71,8 +71,8 @@ it('bot z mieczem dobiega do bliskiego celu i tnie, a daleki ostrzeliwuje blaste
 
 it('gracz dostaje wybraną postać i efekty, a boty ich nie powtarzają', () => {
   const { sim, world: w } = createGame({ map, seed: 4, bots: 12, lobby: 1 });
-  sim.addPlayer('ja', 'Ja', { skin: 5, style: [2, 3, 1] });
+  sim.addPlayer('ja', 'Ja', { skin: 5, style: [2, 3, 1, 6] });
   expect(w.players.get('ja')!.skin).toBe(5);
-  expect(sim.snapshotFor(null).players.filter((p) => p.style.join() !== '0,0,0').map((p) => [p.id, p.style])).toEqual([['ja', [2, 3, 1]]]);
+  expect(sim.snapshotFor(null).players.filter((p) => p.style.join() !== '0,0,0,0').map((p) => [p.id, p.style])).toEqual([['ja', [2, 3, 1, 6]]]);
   expect([...w.players.values()].filter((p) => p.skin === 5)).toHaveLength(1);
 });
